@@ -1,0 +1,54 @@
+import json
+import time
+
+# Base de datos simulada del e-commerce antes de la actualización
+# (Representa lo que está actualmente publicado en la web)
+inventario_ecommerce_actual = {
+    "PROD-001": {"nombre": "Harina Pan 1kg", "stock": 5, "precio": 1.20},
+    "PROD-002": {"nombre": "Arroz Primor 1kg", "stock": 12, "precio": 1.10},
+    "PROD-003": {"nombre": "Aceite Mazeite 1L", "stock": 0, "precio": 3.50}
+}
+
+# Simulación de los datos nuevos extraídos del ERP o Excel de la empresa
+# (Representa las existencias reales en el almacén físico hoy)
+datos_erp_recibidos = [
+    {"codigo": "PROD-001", "existencia_real": 50, "precio_nuevo": 1.25},
+    {"codigo": "PROD-002", "existencia_real": 8, "precio_nuevo": 1.10},
+    {"codigo": "PROD-003", "existencia_real": 25, "precio_nuevo": 3.40}
+]
+
+def sincronizar_inventario(datos_origen):
+    print("--- 🔄 INICIANDO PROCESO DE SINCRONIZACIÓN DE INVENTARIO ---")
+    time.sleep(1) # Simula tiempo de procesamiento de red
+    
+    productos_actualizados = 0
+    
+    for item in datos_origen:
+        sku = item["codigo"]
+        nuevo_stock = item["existencia_real"]
+        nuevo_precio = item["precio_nuevo"]
+        
+        # Verificar si el producto existe en el catálogo web
+        if sku in inventario_ecommerce_actual:
+            stock_anterior = inventario_ecommerce_actual[sku]["stock"]
+            precio_anterior = inventario_ecommerce_actual[sku]["precio"]
+            
+            # Detectar si hubo cambios reales para optimizar las peticiones API
+            if stock_anterior != nuevo_stock or precio_anterior != nuevo_precio:
+                # Actualizamos los datos locales simulando un request PUT a la API del e-commerce
+                inventario_ecommerce_actual[sku]["stock"] = nuevo_stock
+                inventario_ecommerce_actual[sku]["precio"] = nuevo_precio
+                
+                print(f"✅ [API UPDATE] {sku} actualizado masivamente.")
+                print(f"   -> Stock: {stock_anterior} ➡️ {nuevo_stock}")
+                print(f"   -> Precio: ${precio_anterior} ➡️ ${nuevo_precio}")
+                productos_actualizados += 1
+        else:
+            print(f"⚠️ [ALERTA] El código {sku} no se encuentra registrado en el e-commerce.")
+            
+    print("\n--- 🏁 PROCESO FINALIZADO ---")
+    print(f"📈 Total de productos sincronizados con éxito en la API: {productos_actualizados}")
+
+if __name__ == "__main__":
+    # Ejecutamos la función pasando los datos del almacén
+    sincronizar_inventario(datos_erp_recibidos)
