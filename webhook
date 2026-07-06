@@ -1,0 +1,49 @@
+# 💸 Webhook de Validación Masiva de Pagos para E-commerce
+
+Este es un microservicio backend de alto rendimiento desarrollado en **Python** utilizando **FastAPI**. Está diseñado específicamente para resolver uno de los mayores problemas operativos de los comercios electrónicos en Venezuela y Sudamérica: **la verificación manual de transacciones bancarias (como Pago Móvil o transferencias locales)**.
+
+El sistema actúa como un intermediario (middleware) seguro que recibe notificaciones de pago automatizadas, valida los datos financieros de forma asíncrona y aprueba las órdenes de compra en tiempo real sin intervención humana.
+
+## 🚀 Problema Comercial que Resuelve
+* **Elimina el cuello de botella operativo:** Los comercios suelen revisar manualmente las capturas de pantalla de los pagos bancarios, lo que retrasa los envíos y genera errores.
+* **Previene el fraude:** El sistema valida de forma estricta que el monto transferido coincida exactamente con el total de la orden y que el formato de referencia bancaria sea legítimo antes de liberar el inventario.
+
+## 🛠️ Tecnologías Utilizadas
+* **Python 3.11+**
+* **FastAPI:** Framework moderno de alto rendimiento para la construcción de APIs.
+* **Pydantic:** Validación estricta y tipado de datos en tiempo real.
+* **Uvicorn:** Servidor ASGI rápido para la ejecución del entorno.
+* **Desplegado y testeado ágilmente en:** Replit.
+
+## 🔧 Estructura del Endpoint Principal
+
+El servicio expone un webhook seguro bajo el método `POST` en la ruta `/webhook/procesar-pago`.
+
+### Ejemplo de Petición (Payload JSON esperado):
+```json
+{
+  "referencia_bancaria": "194820395",
+  "monto": 450.00,
+  "cedula_rif": "V-12345678",
+  "telefono_origen": "04125555555",
+  "id_orden_ecommerce": 1024
+}
+```
+
+### Ejemplo de Respuesta Exitosa (200 OK):
+```json
+{
+  "transaccion_exitosa": true,
+  "mensaje": "Pago verificado para la orden 1024. Envío liberado.",
+  "detalle_orden": {
+    "monto_total": 450.0,
+    "estado": "Pagado y Aprobado"
+  }
+}
+```
+
+## 📈 Documentación Interactiva de la API
+Gracias a las capacidades nativas de FastAPI, el proyecto genera documentación interactiva automática bajo el estándar OpenAPI (Swagger UI). 
+
+Para probar los endpoints de forma visual, una vez levantado el servidor local o en la nube, ingresa a la ruta:
+`http://localhost:8080/docs` o `https://[tu-url-de-replit]/docs`
